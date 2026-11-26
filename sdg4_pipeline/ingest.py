@@ -20,7 +20,7 @@ from .schema import BLOCKS_BY_CODE
 log = logging.getLogger(__name__)
 
 TIDY_COLUMNS = [
-    "country", "block", "level", "age", "year", "measure", "value", "source_file",
+    "country", "block", "level", "year", "measure", "value", "source_file",
 ]
 
 
@@ -117,12 +117,12 @@ def read_workbook(path: Path | str) -> ReadResult:
     result.country = country if isinstance(country, str) else (country[0] if country else path.stem)
 
     records: list[dict] = []
-    for code, block in BLOCKS_BY_CODE.items():
+    for code in BLOCKS_BY_CODE:
         if code not in wb.sheetnames:
             result.errors.append(f"missing sheet: {code}")
             continue
         ws = wb[code]
-        n_label = {"level": 2, "age": 1, "level_age": 3}[block.row_dimension]
+        n_label = 2
         columns = _header_map(ws, n_label)
         if not columns:
             result.errors.append(f"{code}: no year/measure header found")
@@ -132,15 +132,7 @@ def read_workbook(path: Path | str) -> ReadResult:
             first = ws.cell(row=row, column=1).value
             if first is None:
                 continue
-            if block.row_dimension == "level":
-                level, age = str(first).strip(), None
-            elif block.row_dimension == "age":
-                level, age = None, _coerce(first)
-                if age is None:
-                    continue
-            else:
-                level = str(first).strip()
-                age = _coerce(ws.cell(row=row, column=3).value)
+            level = str(first).strip()
             for col, (year, measure) in columns.items():
                 value = _coerce(ws.cell(row=row, column=col).value)
                 if value is None:
@@ -150,7 +142,6 @@ def read_workbook(path: Path | str) -> ReadResult:
                         "country": result.country,
                         "block": code,
                         "level": level,
-                        "age": None if age is None else int(age),
                         "year": int(year),
                         "measure": measure,
                         "value": value,

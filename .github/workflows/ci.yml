@@ -32,7 +32,7 @@ jobs:
 
       - name: Run the pipeline end to end
         run: |
-          python -m sdg4_pipeline synth
+          python -m sdg4_pipeline submissions
           python -m sdg4_pipeline run
 
       - name: Check the deliverables exist

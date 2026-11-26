@@ -1,12 +1,12 @@
-.PHONY: install demo run app test lint clean
+.PHONY: install submissions run app test lint clean
 
 install:
 	pip install -r requirements-dev.txt
 
-demo:
-	python -m sdg4_pipeline synth
+submissions:
+	python -m sdg4_pipeline submissions
 
-run: demo
+run: submissions
 	python -m sdg4_pipeline run
 
 app:

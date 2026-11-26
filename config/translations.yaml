@@ -126,18 +126,12 @@ levels:
     es: "Educación primaria"
     pt: "Ensino primário"
     ru: "Начальное образование"
-  LOWSEC:
-    en: "Lower secondary education"
-    fr: "Premier cycle du secondaire"
-    es: "Educación secundaria baja"
-    pt: "Ensino secundário inferior"
-    ru: "Неполное среднее образование"
-  UPPSEC:
-    en: "Upper secondary education"
-    fr: "Second cycle du secondaire"
-    es: "Educación secundaria alta"
-    pt: "Ensino secundário superior"
-    ru: "Полное среднее образование"
+  SEC:
+    en: "Secondary education"
+    fr: "Enseignement secondaire"
+    es: "Educación secundaria"
+    pt: "Ensino secundário"
+    ru: "Среднее образование"
 
 blocks:
   ENR:
@@ -146,24 +140,24 @@ blocks:
     es: "Matrícula por nivel y sexo"
     pt: "Matrículas por nível e sexo"
     ru: "Контингент учащихся по уровням и полу"
-  ENR_AGE:
-    en: "Enrolment by level, age and sex"
-    fr: "Effectifs par niveau, âge et sexe"
-    es: "Matrícula por nivel, edad y sexo"
-    pt: "Matrículas por nível, idade e sexo"
-    ru: "Контингент по уровням, возрасту и полу"
   POP:
-    en: "School-age population by age and sex"
-    fr: "Population d'âge scolaire par âge et sexe"
-    es: "Población en edad escolar por edad y sexo"
-    pt: "População em idade escolar por idade e sexo"
-    ru: "Население школьного возраста по возрасту и полу"
+    en: "School-age population by age band and sex"
+    fr: "Population d'âge scolaire par tranche d'âge et sexe"
+    es: "Población en edad escolar por grupo de edad y sexo"
+    pt: "População em idade escolar por faixa etária e sexo"
+    ru: "Население школьного возраста по возрастным группам и полу"
   TEACH:
     en: "Teachers by level and sex"
     fr: "Personnel enseignant par niveau et sexe"
     es: "Docentes por nivel y sexo"
     pt: "Docentes por nível e sexo"
     ru: "Учителя по уровням и полу"
+  OOS:
+    en: "Out-of-school children of primary age, by sex"
+    fr: "Enfants non scolarisés en âge du primaire, par sexe"
+    es: "Niños sin escolarizar en edad de primaria, por sexo"
+    pt: "Crianças fora da escola em idade primária, por sexo"
+    ru: "Невключённые в обучение дети младшего школьного возраста, по полу"
   REP:
     en: "Repeaters by level and sex"
     fr: "Redoublants par niveau et sexe"

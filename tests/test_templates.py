@@ -15,6 +15,14 @@ def test_every_language_builds(tmp_path, survey):
             assert block.code in wb.sheetnames, f"{lang}: missing {block.code}"
 
 
+def test_every_level_and_block_is_translated():
+    for lang in languages():
+        for code in ("PREPRIM", "PRIM", "SEC"):
+            assert t(code, lang, section="levels") != code, (lang, code)
+        for code in ("ENR", "POP", "TEACH", "OOS", "REP"):
+            assert t(code, lang, section="blocks") != code, (lang, code)
+
+
 def test_metadata_is_machine_readable(tmp_path, survey):
     path = build_template("Testland", lang="pt", survey=survey, output_dir=tmp_path)
     info = load_workbook(path).worksheets[0]
@@ -32,7 +40,6 @@ def test_historical_years_are_locked(tmp_path, survey):
     path = build_template("Testland", survey=survey, output_dir=tmp_path)
     ws = load_workbook(path)["ENR"]
     assert ws.protection.sheet is True
-    # first historical year sits in the first data column block
     assert ws.cell(row=6, column=3).protection.locked is True
 
 

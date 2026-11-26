@@ -7,36 +7,40 @@ indicators:
     unit: "%"
     sdg4: "proxy for 4.1 / 4.2 participation"
     formula: "total enrolment in the level / population of the official age group x 100"
-    note: "Can exceed 100 because of under-age and over-age enrolment."
-  NER:
-    name: Net enrolment rate
-    unit: "%"
-    sdg4: "proxy for 4.1.2 participation"
-    formula: "enrolment of the official age group in the level / population of that age group x 100"
-    note: "Bounded by 100 by construction; values above 100 indicate a data problem."
+    note: >-
+      Can exceed 100 because of under-age and over-age enrolment. The
+      denominator is apportioned from published five-year population bands,
+      so the ratio carries that approximation.
   OOSR:
     name: Out-of-school rate
     unit: "%"
     sdg4: "4.1.4"
-    formula: "100 - adjusted net enrolment rate, where the adjustment counts official-age children enrolled at any level"
+    formula: "out-of-school children of primary age / population of primary age x 100"
+    note: "Numerator is published directly, not derived from a net enrolment rate."
   GPIA:
-    name: Gender parity index (adjusted)
+    name: Gender parity index
     unit: ratio
     sdg4: "4.5.1"
     formula: "female indicator value / male indicator value"
-    note: "Parity is conventionally read as the band 0.97 to 1.03."
+    note: >-
+      Parity is conventionally read as the band 0.97 to 1.03. For a negative
+      indicator such as the out-of-school rate, a value above 1 means girls
+      are worse off, not better.
   PTR:
     name: Pupil-teacher ratio
     unit: "pupils per teacher"
     sdg4: "proxy for 4.c"
     formula: "total enrolment in the level / total teachers in the level"
+    note: "Headcounts, not full-time equivalents."
   TRTEA:
     name: Share of trained teachers
     unit: "%"
     sdg4: "4.c.1"
     formula: "trained teachers / total teachers x 100"
+    note: "'Trained' follows each country's own national standard."
   REPRATE:
     name: Repetition rate
     unit: "%"
     sdg4: "internal efficiency"
     formula: "repeaters / total enrolment x 100"
+    note: "Apparent repetition, not a cohort measure."

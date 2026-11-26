@@ -15,7 +15,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from .indicators import definitions, parity_status
-from .schema import LEVELS_BY_CODE
+from .schema import BANDS_BY_CODE, LEVELS_BY_CODE
 
 UIS_BLUE = "1F4E79"
 SEVERITY_FILL = {
@@ -23,6 +23,15 @@ SEVERITY_FILL = {
     "warning": PatternFill("solid", fgColor="FFE699"),
     "info": PatternFill("solid", fgColor="DDEBF7"),
 }
+
+
+def _level_name(code) -> str:
+    text = str(code)
+    if text in LEVELS_BY_CODE:
+        return LEVELS_BY_CODE[text].label
+    if text in BANDS_BY_CODE:
+        return f"Ages {BANDS_BY_CODE[text].label}"
+    return text
 
 
 def _indicator_table(indicators: pd.DataFrame, country: str) -> pd.DataFrame:
@@ -33,9 +42,7 @@ def _indicator_table(indicators: pd.DataFrame, country: str) -> pd.DataFrame:
         index=["indicator", "level"], columns="year", values="value", aggfunc="first"
     ).round(2)
     table = table.reset_index()
-    table["level"] = table["level"].map(
-        lambda c: LEVELS_BY_CODE[c].label if c in LEVELS_BY_CODE else c
-    )
+    table["level"] = table["level"].map(_level_name)
     defs = definitions()
     table.insert(
         1, "indicator_name",
@@ -53,9 +60,7 @@ def _parity_table(indicators: pd.DataFrame, country: str, year: int | None) -> p
     if year is not None:
         sub = sub[sub["year"] == year]
     out = sub.loc[:, ["indicator", "level", "year", "value"]].copy()
-    out["level"] = out["level"].map(
-        lambda c: LEVELS_BY_CODE[c].label if c in LEVELS_BY_CODE else c
-    )
+    out["level"] = out["level"].map(_level_name)
     out["assessment"] = out["value"].map(parity_status)
     out["value"] = out["value"].round(3)
     return out.sort_values(["indicator", "level"]).reset_index(drop=True)

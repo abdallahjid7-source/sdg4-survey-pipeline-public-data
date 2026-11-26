@@ -20,7 +20,9 @@ from .indicators import compute
 from .ingest import read_folder
 from .reports import all_reports
 from .schema import default_round
-from .synth import PROFILES, generate_submissions
+from .sources.worldbank import COUNTRIES
+from .sources.worldbank import build as build_snapshot
+from .submissions import generate_submissions
 from .templates import build_all
 from .validation import quality_control_checklist, validate_all
 
@@ -46,7 +48,7 @@ def cmd_templates(args) -> int:
             prefill = {c: prefill_map(subs, c) for c in subs["country"].unique()}
             log.info("pre-filling from %s", args.prefill_from)
 
-    countries = args.countries or list(PROFILES)
+    countries = args.countries or list(COUNTRIES.values())
     paths = build_all(
         countries, langs=args.langs, survey=survey,
         prefill=prefill, output_dir=args.output,
@@ -55,10 +57,10 @@ def cmd_templates(args) -> int:
     return 0
 
 
-def cmd_synth(args) -> int:
+def cmd_submissions(args) -> int:
     survey = default_round(args.survey_year)
     paths = generate_submissions(args.output, survey=survey)
-    log.info("wrote %d synthetic submissions to %s", len(paths), args.output)
+    log.info("wrote %d country submissions to %s", len(paths), args.output)
     return 0
 
 
@@ -75,7 +77,10 @@ def cmd_run(args) -> int:
         len(submissions), len(read_log), submissions["country"].nunique(),
     )
 
-    findings = validate_all(submissions, reference_years=survey.reference_years)
+    reference = build_snapshot().reference
+    findings = validate_all(
+        submissions, reference_years=survey.reference_years, reference=reference
+    )
     countries = sorted(submissions["country"].dropna().unique())
     checklist = quality_control_checklist(findings, countries)
     errors = int((findings["severity"] == "error").sum()) if not findings.empty else 0
@@ -110,7 +115,10 @@ def cmd_validate(args) -> int:
     if submissions.empty:
         log.error("no data read from %s", args.input)
         return 1
-    findings = validate_all(submissions, reference_years=survey.reference_years)
+    findings = validate_all(
+        submissions, reference_years=survey.reference_years,
+        reference=build_snapshot().reference,
+    )
     countries = sorted(submissions["country"].dropna().unique())
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
@@ -129,7 +137,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     p.add_argument("-v", "--verbose", action="store_true")
-    p.add_argument("--survey-year", type=int, default=2027)
+    p.add_argument("--survey-year", type=int, default=2024)
     sub = p.add_subparsers(dest="command", required=True)
 
     t = sub.add_parser("templates", help="generate country templates")
@@ -139,9 +147,9 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("-o", "--output", default="output/templates")
     t.set_defaults(func=cmd_templates)
 
-    s = sub.add_parser("synth", help="generate synthetic country submissions")
+    s = sub.add_parser("submissions", help="build country submissions from the published snapshot")
     s.add_argument("-o", "--output", default="data/submissions")
-    s.set_defaults(func=cmd_synth)
+    s.set_defaults(func=cmd_submissions)
 
     v = sub.add_parser("validate", help="validate submissions only")
     v.add_argument("-i", "--input", default="data/submissions")

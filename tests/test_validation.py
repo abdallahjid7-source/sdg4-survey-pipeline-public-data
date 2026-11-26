@@ -1,8 +1,7 @@
-"""Each rule must fire on the defect it exists to catch, and stay quiet otherwise."""
+"""Rules must fire on real inconsistencies and stay quiet otherwise."""
 import pandas as pd
 import pytest
 
-from sdg4_pipeline.synth import DEFECTS
 from sdg4_pipeline.validation import (
     load_rules,
     quality_control_checklist,
@@ -12,8 +11,12 @@ from sdg4_pipeline.validation import (
 
 
 @pytest.fixture(scope="module")
-def findings(submissions, survey):
-    return validate_all(submissions, reference_years=survey.reference_years)
+def findings(submissions, survey, snapshot):
+    return validate_all(
+        submissions,
+        reference_years=survey.reference_years,
+        reference=snapshot.reference,
+    )
 
 
 def test_rules_load_with_required_fields():
@@ -27,28 +30,44 @@ def test_rule_ids_are_unique():
     assert len(ids) == len(set(ids))
 
 
-def test_clean_countries_have_no_errors(findings):
-    clean = set(findings[findings["severity"] == "error"]["country"])
-    assert "Mali" not in clean
-    assert "Senegal" not in clean
+def test_ghana_2021_out_of_school_split_is_flagged(findings):
+    """427,902 girls + 427,311 boys against a published total of 472,753.
+
+    A real inconsistency in the source series, and the reason the Ghana
+    submission is blocked.
+    """
+    hit = findings[
+        (findings["country"] == "Ghana") & (findings["rule_id"] == "V010")
+        & (findings["block"] == "OOS") & (findings["year"] == 2021)
+    ]
+    assert len(hit) == 1
+    assert hit.iloc[0]["observed"] == 472753
+    assert hit.iloc[0]["expected"] == 855213
 
 
-@pytest.mark.parametrize(
-    "country,rule_id",
-    [("Niger", "V010"), ("Burkina Faso", "V020"), ("Côte d'Ivoire", "V040"), ("Ghana", "V001")],
-)
-def test_injected_defect_is_detected(findings, country, rule_id):
-    hit = findings[(findings["country"] == country) & (findings["rule_id"] == rule_id)]
-    assert not hit.empty, f"{rule_id} did not fire for {country} ({DEFECTS[country]})"
-
-
-def test_checklist_blocks_countries_with_errors(findings, submissions):
-    countries = submissions["country"].unique()
-    checklist = quality_control_checklist(findings, countries)
-    assert set(checklist["status"]) <= {"blocked", "review", "cleared"}
+def test_only_ghana_is_blocked(findings, submissions):
+    checklist = quality_control_checklist(findings, submissions["country"].unique())
     blocked = set(checklist[checklist["status"] == "blocked"]["country"])
-    assert "Niger" in blocked
-    assert "Mali" not in blocked
+    assert blocked == {"Ghana"}
+
+
+def test_sparse_source_produces_missing_data_warnings(findings):
+    assert (findings["rule_id"] == "V070").sum() > 0
+    assert (findings[findings["rule_id"] == "V070"]["severity"] == "warning").all()
+
+
+def test_volatile_series_are_flagged(findings):
+    """Ghana's out-of-school count nearly doubles between 2019 and 2020."""
+    hit = findings[
+        (findings["country"] == "Ghana") & (findings["rule_id"] == "V040")
+        & (findings["block"] == "OOS") & (findings["year"] == 2020)
+    ]
+    assert not hit.empty
+
+
+def test_computed_ratio_agrees_with_the_published_one(findings):
+    """V080 compares our gross ratio with the source's; it should not fire."""
+    assert (findings["rule_id"] == "V080").sum() == 0
 
 
 def test_negative_values_always_flagged(submissions, survey):

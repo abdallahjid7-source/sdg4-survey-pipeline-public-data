@@ -7,12 +7,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sdg4_pipeline.ingest import read_folder  # noqa: E402
 from sdg4_pipeline.schema import default_round  # noqa: E402
-from sdg4_pipeline.synth import generate_submissions  # noqa: E402
+from sdg4_pipeline.sources.worldbank import build  # noqa: E402
+from sdg4_pipeline.submissions import generate_submissions  # noqa: E402
 
 
 @pytest.fixture(scope="session")
 def survey():
-    return default_round(2027)
+    return default_round(2024)
+
+
+@pytest.fixture(scope="session")
+def snapshot():
+    return build()
 
 
 @pytest.fixture(scope="session")

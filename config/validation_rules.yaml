@@ -12,34 +12,32 @@ rules:
   - id: V010
     check: sex_sum
     severity: error
-    blocks: [ENR, ENR_AGE, TEACH, REP]
+    blocks: [ENR, TEACH, OOS, REP]
     tolerance_abs: 1
     tolerance_rel: 0.001
     message: "Male and female do not add up to the reported total."
 
   - id: V020
-    check: age_cohort_sum
+    check: participation_above_population
     severity: error
-    tolerance_rel: 0.005
-    tolerance_abs: 1
-    message: "Enrolment by single age does not sum to the level total."
+    tolerance_rel: 0.05
+    message: "Enrolment exceeds the population of the official age group by more than the tolerance."
 
   - id: V021
-    check: age_outside_official_range
-    severity: warning
-    max_share: 0.25
-    message: "Large share of enrolment reported outside the official age range for the level."
+    check: out_of_school_above_population
+    severity: error
+    level: PRIM
+    message: "Out-of-school children exceed the population of primary school age."
 
   - id: V030
-    check: enrolment_exceeds_population
-    severity: error
-    tolerance_rel: 0.02
-    message: "Enrolment at a single age exceeds the reported population of that age."
+    check: level_ordering
+    severity: warning
+    message: "Secondary enrolment exceeds primary enrolment, which is unusual in these systems."
 
   - id: V040
     check: year_on_year_change
     severity: warning
-    blocks: [ENR, TEACH, POP]
+    blocks: [ENR, TEACH, POP, OOS]
     max_abs_pct: 0.20
     min_base: 500
     message: "Year-on-year change exceeds the plausibility threshold."
@@ -69,3 +67,12 @@ rules:
     blocks: [ENR, POP, TEACH]
     measures: [total]
     message: "Mandatory cell is empty for a reference year."
+
+  - id: V080
+    check: reference_series_agreement
+    severity: info
+    indicator: GER
+    level: PRIM
+    reference_series: SE.PRM.ENRR
+    max_abs_diff: 5
+    message: "Computed gross enrolment ratio differs from the ratio published by the source."

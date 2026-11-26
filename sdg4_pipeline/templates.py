@@ -18,9 +18,20 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.worksheet import Worksheet
 
 from . import i18n
-from .schema import AGE_RANGE, BLOCKS, LEVELS, Block, SurveyRound, default_round
+from .schema import (
+    AGE_BANDS,
+    BANDS_BY_CODE,
+    BLOCKS,
+    BLOCKS_BY_CODE,
+    LEVELS,
+    LEVELS_BY_CODE,
+    SINGLE_LEVEL_BLOCKS,
+    Block,
+    SurveyRound,
+    default_round,
+)
 
-TEMPLATE_VERSION = "2.1.0"
+TEMPLATE_VERSION = "3.0.0"
 
 # --- styling ---------------------------------------------------------------
 UIS_BLUE = "1F4E79"
@@ -37,22 +48,26 @@ CENTER = Alignment(horizontal="center", vertical="center", wrap_text=True)
 FIRST_DATA_ROW = 6
 
 
-def _age_rows(level) -> list[int]:
-    """Single ages collected for a level: one under-age and one over-age year."""
-    return list(range(level.entry_age - 1, level.entry_age + level.duration + 1))
-
-
 def _block_rows(block: Block) -> list[tuple]:
     """Row keys for a block, in sheet order."""
-    if block.row_dimension == "level":
-        return [(lv.code,) for lv in LEVELS]
-    if block.row_dimension == "age":
-        return [(age,) for age in AGE_RANGE]
-    return [(lv.code, age) for lv in LEVELS for age in _age_rows(lv)]
+    if block.row_dimension == "band":
+        return [(band.code,) for band in AGE_BANDS]
+    only = SINGLE_LEVEL_BLOCKS.get(block.code)
+    if only:
+        return [(only,)]
+    return [(lv.code,) for lv in LEVELS]
 
 
 def _row_label_columns(block: Block) -> int:
-    return {"level": 2, "age": 1, "level_age": 3}[block.row_dimension]
+    return 2
+
+
+def _row_label(block: Block, code: str, lang: str) -> str:
+    """Human-readable label for a row key."""
+    if block.row_dimension == "band":
+        band = BANDS_BY_CODE.get(code)
+        return f"{i18n.t('age', lang)} {band.label}" if band else code
+    return i18n.t(code, lang, section="levels")
 
 
 def column_for(block: Block, year: int, measure: str, years: list[str] | list[int]) -> int:
@@ -80,11 +95,8 @@ def _write_block_sheet(
     ws["A2"].font = Font(italic=True, size=9, color="595959")
 
     # header: year band over measure columns
-    labels = {
-        "level": [i18n.t("level", lang)],
-        "age": [i18n.t("age", lang)],
-        "level_age": [i18n.t("level", lang), "", i18n.t("age", lang)],
-    }[block.row_dimension]
+    first_header = i18n.t("age", lang) if block.row_dimension == "band" else i18n.t("level", lang)
+    labels = [first_header, ""]
     for i, text in enumerate(labels, start=1):
         c = ws.cell(row=4, column=i, value=text)
         c.fill, c.font, c.alignment, c.border = HEADER_FILL, HEADER_FONT, CENTER, BORDER
@@ -106,10 +118,7 @@ def _write_block_sheet(
             ws.column_dimensions[get_column_letter(col)].width = 13
 
     ws.column_dimensions["A"].width = 14
-    if n_label >= 2:
-        ws.column_dimensions["B"].width = 30
-    if n_label >= 3:
-        ws.column_dimensions["C"].width = 8
+    ws.column_dimensions["B"].width = 32
 
     validation = DataValidation(
         type="whole", operator="greaterThanOrEqual", formula1="0", allow_blank=True
@@ -119,15 +128,8 @@ def _write_block_sheet(
     ws.add_data_validation(validation)
 
     for r, key in enumerate(_block_rows(block), start=FIRST_DATA_ROW):
-        if block.row_dimension == "level":
-            ws.cell(row=r, column=1, value=key[0]).font = LABEL_FONT
-            ws.cell(row=r, column=2, value=i18n.t(key[0], lang, section="levels"))
-        elif block.row_dimension == "age":
-            ws.cell(row=r, column=1, value=key[0]).font = LABEL_FONT
-        else:
-            ws.cell(row=r, column=1, value=key[0]).font = LABEL_FONT
-            ws.cell(row=r, column=2, value=i18n.t(key[0], lang, section="levels"))
-            ws.cell(row=r, column=3, value=key[1]).font = LABEL_FONT
+        ws.cell(row=r, column=1, value=key[0]).font = LABEL_FONT
+        ws.cell(row=r, column=2, value=_row_label(block, key[0], lang))
         for i in range(1, n_label + 1):
             ws.cell(row=r, column=i).border = BORDER
 
@@ -206,58 +208,48 @@ def _write_checks_sheet(wb: Workbook, survey: SurveyRound, lang: str) -> Workshe
     ws = wb.create_sheet(i18n.t("sheet_checks", lang))
     ws["A1"] = i18n.t("sheet_checks", lang)
     ws["A1"].font = Font(bold=True, size=13, color=UIS_BLUE)
-    for col, key in enumerate(["check_name", "level", "age", "status"], start=1):
+    for col, key in enumerate(["check_name", "level", "status"], start=1):
         c = ws.cell(row=3, column=col, value=i18n.t(key, lang))
         c.fill, c.font, c.alignment, c.border = HEADER_FILL, HEADER_FONT, CENTER, BORDER
-    ws.column_dimensions["A"].width = 46
-    ws.column_dimensions["B"].width = 30
-    ws.column_dimensions["C"].width = 10
-    ws.column_dimensions["D"].width = 16
+    ws.column_dimensions["A"].width = 52
+    ws.column_dimensions["B"].width = 32
+    ws.column_dimensions["C"].width = 16
 
     years = survey.all_years
-    enr, enr_age = BLOCKS[0], BLOCKS[1]
     row = 4
-    for year in survey.reference_years:
-        for li, lv in enumerate(LEVELS):
-            enr_row = FIRST_DATA_ROW + li
-            tot = get_column_letter(column_for(enr, year, "total", years)) + str(enr_row)
-            male = get_column_letter(column_for(enr, year, "male", years)) + str(enr_row)
-            fem = get_column_letter(column_for(enr, year, "female", years)) + str(enr_row)
-            ws.cell(row=row, column=1, value=f"{year} — sex breakdown sums to total")
-            ws.cell(row=row, column=2, value=i18n.t(lv.code, lang, section="levels"))
-            ws.cell(
-                row=row,
-                column=4,
-                value=(
-                    f'=IF(COUNT(ENR!{tot},ENR!{male},ENR!{fem})<3,"—",'
-                    f'IF(ABS(ENR!{male}+ENR!{fem}-ENR!{tot})<=1,"OK","ERROR"))'
-                ),
+    for code in ("ENR", "TEACH", "OOS"):
+        block = BLOCKS_BY_CODE[code]
+        for ri, key in enumerate(_block_rows(block)):
+            sheet_row = FIRST_DATA_ROW + ri
+            label = (
+                LEVELS_BY_CODE[key[0]].label if key[0] in LEVELS_BY_CODE else key[0]
             )
-            row += 1
-
-            # age-cohort check: single ages must add up to the level total
-            offset = sum(len(_age_rows(x)) for x in LEVELS[:li])
-            first = FIRST_DATA_ROW + offset
-            last = first + len(_age_rows(lv)) - 1
-            col = get_column_letter(column_for(enr_age, year, "total", years))
-            ws.cell(row=row, column=1, value=f"{year} — single ages sum to level total")
-            ws.cell(row=row, column=2, value=i18n.t(lv.code, lang, section="levels"))
-            ws.cell(
-                row=row,
-                column=4,
-                value=(
-                    f'=IF(COUNT(ENR_AGE!{col}{first}:{col}{last})=0,"—",'
-                    f'IF(ABS(SUM(ENR_AGE!{col}{first}:{col}{last})-ENR!{tot})'
-                    f'<=MAX(1,0.005*ENR!{tot}),"OK","ERROR"))'
-                ),
-            )
-            row += 1
+            for year in survey.reference_years:
+                cols = {
+                    m: get_column_letter(column_for(block, year, m, years)) + str(sheet_row)
+                    for m in ("total", "male", "female")
+                }
+                ws.cell(row=row, column=1,
+                        value=f"{code} {year} — male + female equals the total")
+                ws.cell(row=row, column=2, value=label)
+                ws.cell(
+                    row=row,
+                    column=3,
+                    value=(
+                        f'=IF(COUNT({code}!{cols["total"]},{code}!{cols["male"]},'
+                        f'{code}!{cols["female"]})<3,"—",'
+                        f'IF(ABS({code}!{cols["male"]}+{code}!{cols["female"]}'
+                        f'-{code}!{cols["total"]})<=MAX(1,0.001*{code}!{cols["total"]}),'
+                        f'"OK","ERROR"))'
+                    ),
+                )
+                row += 1
 
     for r in range(4, row):
-        for col in range(1, 5):
+        for col in range(1, 4):
             ws.cell(row=r, column=col).border = BORDER
-        ws.cell(row=r, column=4).alignment = CENTER
-        ws.cell(row=r, column=4).fill = DERIVED_FILL
+        ws.cell(row=r, column=3).alignment = CENTER
+        ws.cell(row=r, column=3).fill = DERIVED_FILL
     ws.freeze_panes = "A4"
     ws.protection.sheet = True
     ws.protection.enable()

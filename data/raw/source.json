@@ -1,0 +1,11 @@
+{
+  "source": "World Bank Open Data (World Development Indicators)",
+  "originator": "UNESCO Institute for Statistics for the SE.* education series; United Nations World Population Prospects for the SP.POP.* series",
+  "api": "https://api.worldbank.org/v2/country/{iso3}/indicator/{indicator}?format=json&date=2018:2023",
+  "countries": ["BFA", "CIV", "GHA", "MLI", "NER", "SEN"],
+  "years": "2018-2023",
+  "retrieved": "2026-11-26",
+  "series_last_updated": "2026-11-11",
+  "licence": "CC BY 4.0 (World Bank Open Data terms of use)",
+  "note": "Values are reproduced exactly as returned by the API. Percentage series are rounded to four decimals. No value in these files has been altered, imputed or invented."
+}

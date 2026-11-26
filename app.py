@@ -18,8 +18,9 @@ from sdg4_pipeline.i18n import languages
 from sdg4_pipeline.indicators import PARITY_BAND, compute, definitions, parity_status
 from sdg4_pipeline.ingest import read_folder
 from sdg4_pipeline.reports import country_report, country_report_html
-from sdg4_pipeline.schema import LEVELS_BY_CODE, default_round
-from sdg4_pipeline.synth import generate_submissions
+from sdg4_pipeline.schema import BANDS_BY_CODE, LEVELS_BY_CODE, default_round
+from sdg4_pipeline.sources.worldbank import build as build_snapshot
+from sdg4_pipeline.submissions import generate_submissions
 from sdg4_pipeline.templates import build_template
 from sdg4_pipeline.validation import load_rules, quality_control_checklist, validate_all
 
@@ -55,7 +56,10 @@ def load_from_folder(folder: str, mtime_key: float):
 
 @st.cache_data(show_spinner=False)
 def analyse(submissions: pd.DataFrame, reference_years: tuple[int, ...]):
-    findings = validate_all(submissions, reference_years=reference_years)
+    reference = build_snapshot().reference
+    findings = validate_all(
+        submissions, reference_years=reference_years, reference=reference
+    )
     indicators = compute(submissions)
     countries = sorted(submissions["country"].dropna().unique())
     checklist = quality_control_checklist(findings, countries)
@@ -66,6 +70,16 @@ def folder_signature(folder: Path) -> float:
     if not folder.exists():
         return 0.0
     return sum(p.stat().st_mtime for p in folder.glob("*.xlsx"))
+
+
+def level_name(code) -> str:
+    """Readable name for a level code or an age-band code."""
+    text = str(code)
+    if text in LEVELS_BY_CODE:
+        return LEVELS_BY_CODE[text].label
+    if text in BANDS_BY_CODE:
+        return f"Ages {BANDS_BY_CODE[text].label}"
+    return text
 
 
 def for_display(frame: pd.DataFrame) -> pd.DataFrame:
@@ -83,9 +97,13 @@ def status_pill(status: str) -> str:
 
 
 # --- sidebar: data source --------------------------------------------------
-survey = default_round(2027)
+survey = default_round(2024)
 st.sidebar.title("SDG 4 Survey review")
 st.sidebar.caption(f"pipeline v{__version__} · {survey.name}")
+st.sidebar.caption(
+    "Data: World Bank Open Data — UNESCO Institute for Statistics education "
+    "series and UN World Population Prospects, retrieved 26 November 2026."
+)
 
 source = st.sidebar.radio(
     "Submissions", ["Demo folder", "Upload workbooks"], label_visibility="collapsed"
@@ -96,8 +114,8 @@ if source == "Demo folder":
     folder = Path(st.sidebar.text_input("Folder", "data/submissions"))
     if not folder.exists() or not list(folder.glob("*.xlsx")):
         st.sidebar.warning("No workbooks found.")
-        if st.sidebar.button("Generate demo submissions", type="primary"):
-            with st.spinner("Generating six country workbooks…"):
+        if st.sidebar.button("Build country submissions", type="primary"):
+            with st.spinner("Filling six country workbooks from the data snapshot…"):
                 generate_submissions(folder, survey=survey)
             st.rerun()
         st.stop()
@@ -136,7 +154,8 @@ if page == "Release overview":
     st.title("Release overview")
     st.caption(
         "Status of every country submission in this round, against the validation "
-        "rules recorded in `config/validation_rules.yaml`."
+        "rules recorded in `config/validation_rules.yaml`. Every figure comes from "
+        "published data; the findings below are real."
     )
 
     errors = int((findings["severity"] == "error").sum())
@@ -216,13 +235,11 @@ elif page == "Country review":
     st.subheader("Indicator time series")
     defs = definitions()
     choices = sorted(sub_i["indicator"].unique())
-    default = [i for i in ("GER", "NER", "OOSR") if i in choices] or choices[:1]
+    default = [i for i in ("GER", "OOSR", "PTR") if i in choices] or choices[:1]
     picked = st.multiselect("Indicators", choices, default=default)
     if picked:
         plot = sub_i[(sub_i["indicator"].isin(picked)) & (sub_i["sex"] == "total")].copy()
-        plot["level_name"] = plot["level"].map(
-            lambda c: LEVELS_BY_CODE[c].label if c in LEVELS_BY_CODE else c
-        )
+        plot["level_name"] = plot["level"].map(level_name)
         fig = px.line(
             plot.sort_values("year"), x="year", y="value", color="level_name",
             facet_col="indicator", facet_col_wrap=3, markers=True,
@@ -246,9 +263,7 @@ elif page == "Country review":
         st.caption("No parity index could be computed for the latest reference year.")
     else:
         parity["assessment"] = parity["value"].map(parity_status)
-        parity["level_name"] = parity["level"].map(
-            lambda c: LEVELS_BY_CODE[c].label if c in LEVELS_BY_CODE else c
-        )
+        parity["level_name"] = parity["level"].map(level_name)
         fig = px.scatter(
             parity, x="value", y="level_name", color="indicator",
             color_discrete_sequence=PALETTE,
@@ -342,7 +357,7 @@ elif page == "Indicator explorer":
     choices = sorted(i for i in indicators["indicator"].unique() if not i.startswith("GPIA_"))
     c1, c2 = st.columns([1, 1])
     indicator = c1.selectbox(
-        "Indicator", choices, index=choices.index("NER") if "NER" in choices else 0
+        "Indicator", choices, index=choices.index("GER") if "GER" in choices else 0
     )
     year = c2.selectbox(
         "Year", sorted(indicators["year"].unique(), reverse=True)
@@ -360,9 +375,7 @@ elif page == "Indicator explorer":
     if view.empty:
         st.warning("No values for this combination.")
     else:
-        view["level_name"] = view["level"].map(
-            lambda c: LEVELS_BY_CODE[c].label if c in LEVELS_BY_CODE else c
-        )
+        view["level_name"] = view["level"].map(level_name)
         fig = px.bar(
             view.sort_values("value"), x="value", y="country", color="level_name",
             barmode="group", orientation="h", color_discrete_sequence=PALETTE,

@@ -1,6 +1,6 @@
 {
-  "release": "SDG 4 Education Survey 2027",
-  "generated_at": "2026-11-26T22:21:32+00:00",
+  "release": "SDG 4 Education Survey 2024",
+  "generated_at": "2026-11-26T22:43:55+00:00",
   "database": "output/database/sdg4_survey.sqlite",
   "countries": [
     "Burkina Faso",
@@ -11,20 +11,21 @@
     "Senegal"
   ],
   "years": [
+    2018,
+    2019,
+    2020,
+    2021,
     2022,
-    2023,
-    2024,
-    2025,
-    2026
+    2023
   ],
   "row_counts": {
-    "submissions": 5340,
-    "indicators": 2160,
-    "findings": 9,
+    "submissions": 839,
+    "indicators": 321,
+    "findings": 45,
     "quality_checklist": 6,
     "read_log": 6
   },
-  "errors": 8,
-  "warnings": 1,
-  "submissions_checksum": "1fb9f79956f00c96"
+  "errors": 1,
+  "warnings": 44,
+  "submissions_checksum": "0220716acf1f8ecc"
 }

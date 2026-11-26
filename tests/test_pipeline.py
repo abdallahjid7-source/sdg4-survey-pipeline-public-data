@@ -7,12 +7,11 @@ from sdg4_pipeline.templates import build_template
 
 
 def test_cli_run_produces_database_and_reports(submissions_dir, tmp_path):
-    code = main(["run", "-i", str(submissions_dir), "-o", str(tmp_path)])
-    assert code == 0
+    assert main(["run", "-i", str(submissions_dir), "-o", str(tmp_path)]) == 0
 
     manifest = json.loads((tmp_path / "database" / "manifest.json").read_text())
-    assert manifest["row_counts"]["submissions"] > 0
-    assert manifest["errors"] >= 1
+    assert manifest["row_counts"]["submissions"] > 500
+    assert manifest["errors"] == 1  # the Ghana 2021 out-of-school split
 
     tables = load_database(tmp_path / "database" / "sdg4_survey.sqlite")
     assert {"submissions", "indicators", "findings", "quality_checklist"} <= set(tables)
@@ -35,5 +34,4 @@ def test_prefill_round_trips_into_a_new_template(submissions, tmp_path, survey):
     from openpyxl import load_workbook
 
     ws = load_workbook(path)["ENR"]
-    # historical years are pre-filled, so the first data cell carries a value
-    assert ws.cell(row=6, column=3).value is not None
+    assert ws.cell(row=7, column=3).value is not None

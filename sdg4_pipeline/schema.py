@@ -1,10 +1,9 @@
-"""Survey schema: what the SDG 4 education questionnaire asks for.
+"""Survey schema: what the SDG 4 questionnaire asks for.
 
-The structure mirrors the way national statistical offices report to the
-UNESCO Institute for Statistics: a small number of blocks, each a matrix of
-``(education level x disaggregation)`` rows against reference years.
-Keeping the schema declarative means a new survey round is a configuration
-change, not a code change.
+The structure mirrors what national statistical offices actually report to the
+UNESCO Institute for Statistics, and — deliberately — what the open databases
+actually publish. Levels, blocks and reference years are declared here, so a
+new survey round is a configuration change rather than a code change.
 """
 from __future__ import annotations
 
@@ -30,18 +29,42 @@ class EducationLevel:
         return list(range(self.entry_age, self.entry_age + self.duration))
 
 
-#: ISCED levels collected in the questionnaire.
+#: ISCED levels collected in the questionnaire. Secondary is kept as a single
+#: level because the open series publish ISCED 2 and 3 together.
 LEVELS: tuple[EducationLevel, ...] = (
     EducationLevel("PREPRIM", "ISCED 02", "Pre-primary education", 3, 3),
     EducationLevel("PRIM", "ISCED 1", "Primary education", 6, 6),
-    EducationLevel("LOWSEC", "ISCED 2", "Lower secondary education", 12, 4),
-    EducationLevel("UPPSEC", "ISCED 3", "Upper secondary education", 16, 3),
+    EducationLevel("SEC", "ISCED 2-3", "Secondary education", 12, 6),
 )
 
 LEVELS_BY_CODE: dict[str, EducationLevel] = {lv.code: lv for lv in LEVELS}
 
-#: Single ages for which enrolment is collected, used by the age-cohort checks.
-AGE_RANGE: tuple[int, ...] = tuple(range(3, 25))
+
+@dataclass(frozen=True)
+class AgeBand:
+    """A five-year age band, the finest grain the population series publish."""
+
+    code: str
+    low: int
+    high: int
+
+    @property
+    def ages(self) -> list[int]:
+        return list(range(self.low, self.high + 1))
+
+    @property
+    def label(self) -> str:
+        return f"{self.low}-{self.high}"
+
+
+AGE_BANDS: tuple[AgeBand, ...] = (
+    AgeBand("A0004", 0, 4),
+    AgeBand("A0509", 5, 9),
+    AgeBand("A1014", 10, 14),
+    AgeBand("A1519", 15, 19),
+)
+
+BANDS_BY_CODE: dict[str, AgeBand] = {b.code: b for b in AGE_BANDS}
 
 
 @dataclass(frozen=True)
@@ -50,9 +73,8 @@ class Block:
 
     code: str
     label: str
-    row_dimension: Literal["level", "age", "level_age"]
+    row_dimension: Literal["level", "band"]
     measures: tuple[str, ...]
-    unit: str = "persons"
     note: str = ""
 
 
@@ -62,19 +84,12 @@ BLOCKS: tuple[Block, ...] = (
         "Enrolment by level and sex",
         "level",
         SEXES,
-        note="Total enrolment in public and private institutions.",
-    ),
-    Block(
-        "ENR_AGE",
-        "Enrolment by level, single age and sex",
-        "level_age",
-        SEXES,
-        note="Must sum, across ages, to the totals reported in ENR.",
+        note="Total enrolment in public and private institutions, all ages.",
     ),
     Block(
         "POP",
-        "School-age population by single age and sex",
-        "age",
+        "School-age population by five-year age band and sex",
+        "band",
         SEXES,
         note="National population estimates for the reference year.",
     ),
@@ -86,6 +101,13 @@ BLOCKS: tuple[Block, ...] = (
         note="Headcount of teaching staff, not full-time equivalents.",
     ),
     Block(
+        "OOS",
+        "Out-of-school children of primary school age, by sex",
+        "level",
+        SEXES,
+        note="Children of official primary age who are not enrolled at any level.",
+    ),
+    Block(
         "REP",
         "Repeaters by level and sex",
         "level",
@@ -94,6 +116,9 @@ BLOCKS: tuple[Block, ...] = (
 )
 
 BLOCKS_BY_CODE: dict[str, Block] = {b.code: b for b in BLOCKS}
+
+#: Blocks whose rows are a single level only.
+SINGLE_LEVEL_BLOCKS: dict[str, str] = {"OOS": "PRIM"}
 
 
 @dataclass
@@ -110,8 +135,12 @@ class SurveyRound:
         return sorted({*self.historical_years, *self.reference_years})
 
 
-def default_round(survey_year: int = 2027, n_history: int = 3) -> SurveyRound:
-    """The multi-year window used by the dynamic templates."""
+def default_round(survey_year: int = 2024, n_history: int = 4) -> SurveyRound:
+    """The multi-year window used by the dynamic templates.
+
+    Defaults to a 2024 round so that the window (2018-2023) matches the years
+    the open databases currently cover.
+    """
     reference = [survey_year - 2, survey_year - 1]
     history = [survey_year - 2 - i for i in range(n_history, 0, -1)]
     return SurveyRound(

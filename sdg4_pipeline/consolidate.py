@@ -106,11 +106,5 @@ def prefill_map(submissions: pd.DataFrame, country: str) -> dict[tuple, float]:
     sub = submissions[submissions["country"] == country]
     out: dict[tuple, float] = {}
     for r in sub.itertuples(index=False):
-        if r.block == "ENR_AGE":
-            key = (r.block, r.level, int(r.age), int(r.year), r.measure)
-        elif r.block == "POP":
-            key = (r.block, int(r.age), int(r.year), r.measure)
-        else:
-            key = (r.block, r.level, int(r.year), r.measure)
-        out[key] = r.value
+        out[(r.block, r.level, int(r.year), r.measure)] = r.value
     return out
