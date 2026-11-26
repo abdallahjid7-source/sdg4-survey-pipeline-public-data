@@ -1,0 +1,172 @@
+# UI strings for the Multi-Year Dynamic Templates.
+# Stage 1 of the terms of reference asks for EN, FR, ES, PT and RU versions;
+# adding a language means adding a block here, not touching the code.
+languages: [en, fr, es, pt, ru]
+
+strings:
+  workbook_title:
+    en: "SDG 4 Education Survey"
+    fr: "Enquête sur l'éducation ODD 4"
+    es: "Encuesta de Educación ODS 4"
+    pt: "Inquérito de Educação ODS 4"
+    ru: "Обследование в области образования ЦУР 4"
+  sheet_info:
+    en: "Information"
+    fr: "Informations"
+    es: "Información"
+    pt: "Informações"
+    ru: "Информация"
+  sheet_checks:
+    en: "Validation"
+    fr: "Validation"
+    es: "Validación"
+    pt: "Validação"
+    ru: "Проверка"
+  country:
+    en: "Country"
+    fr: "Pays"
+    es: "País"
+    pt: "País"
+    ru: "Страна"
+  respondent:
+    en: "Respondent name"
+    fr: "Nom du répondant"
+    es: "Nombre del encuestado"
+    pt: "Nome do respondente"
+    ru: "Имя респондента"
+  email:
+    en: "Email"
+    fr: "Courriel"
+    es: "Correo electrónico"
+    pt: "Email"
+    ru: "Электронная почта"
+  institution:
+    en: "Institution"
+    fr: "Institution"
+    es: "Institución"
+    pt: "Instituição"
+    ru: "Учреждение"
+  submission_date:
+    en: "Date of submission"
+    fr: "Date de soumission"
+    es: "Fecha de envío"
+    pt: "Data de envio"
+    ru: "Дата представления"
+  instructions:
+    en: "Enter data in the unshaded cells only. Shaded cells are pre-filled from the previous release or calculated automatically. Report headcounts, not rates. Leave a cell blank if the data are not available; do not enter zero."
+    fr: "Saisissez les données uniquement dans les cellules non grisées. Les cellules grisées sont pré-remplies à partir de la publication précédente ou calculées automatiquement. Déclarez des effectifs, non des taux. Laissez une cellule vide si la donnée n'est pas disponible ; n'inscrivez pas zéro."
+    es: "Introduzca los datos únicamente en las celdas sin sombrear. Las celdas sombreadas están precargadas de la publicación anterior o se calculan automáticamente. Comunique recuentos, no tasas. Deje la celda en blanco si el dato no está disponible; no escriba cero."
+    pt: "Introduza os dados apenas nas células não sombreadas. As células sombreadas são pré-preenchidas a partir da publicação anterior ou calculadas automaticamente. Reporte efetivos, não taxas. Deixe a célula em branco se o dado não estiver disponível; não escreva zero."
+    ru: "Вводите данные только в незатенённые ячейки. Затенённые ячейки предварительно заполнены по предыдущей публикации или рассчитываются автоматически. Указывайте численность, а не коэффициенты. Оставьте ячейку пустой, если данные отсутствуют; не вводите ноль."
+  level:
+    en: "Education level"
+    fr: "Niveau d'enseignement"
+    es: "Nivel educativo"
+    pt: "Nível de ensino"
+    ru: "Уровень образования"
+  age:
+    en: "Age"
+    fr: "Âge"
+    es: "Edad"
+    pt: "Idade"
+    ru: "Возраст"
+  total:
+    en: "Total"
+    fr: "Total"
+    es: "Total"
+    pt: "Total"
+    ru: "Всего"
+  male:
+    en: "Male"
+    fr: "Masculin"
+    es: "Hombres"
+    pt: "Masculino"
+    ru: "Мужчины"
+  female:
+    en: "Female"
+    fr: "Féminin"
+    es: "Mujeres"
+    pt: "Feminino"
+    ru: "Женщины"
+  trained_total:
+    en: "Of which trained"
+    fr: "Dont formés"
+    es: "De los cuales capacitados"
+    pt: "Dos quais formados"
+    ru: "Из них подготовленные"
+  check_name:
+    en: "Check"
+    fr: "Contrôle"
+    es: "Verificación"
+    pt: "Verificação"
+    ru: "Проверка"
+  status:
+    en: "Status"
+    fr: "Statut"
+    es: "Estado"
+    pt: "Estado"
+    ru: "Статус"
+  historical:
+    en: "(previous release)"
+    fr: "(publication précédente)"
+    es: "(publicación anterior)"
+    pt: "(publicação anterior)"
+    ru: "(предыдущая публикация)"
+
+levels:
+  PREPRIM:
+    en: "Pre-primary education"
+    fr: "Enseignement préprimaire"
+    es: "Educación preprimaria"
+    pt: "Educação pré-primária"
+    ru: "Дошкольное образование"
+  PRIM:
+    en: "Primary education"
+    fr: "Enseignement primaire"
+    es: "Educación primaria"
+    pt: "Ensino primário"
+    ru: "Начальное образование"
+  LOWSEC:
+    en: "Lower secondary education"
+    fr: "Premier cycle du secondaire"
+    es: "Educación secundaria baja"
+    pt: "Ensino secundário inferior"
+    ru: "Неполное среднее образование"
+  UPPSEC:
+    en: "Upper secondary education"
+    fr: "Second cycle du secondaire"
+    es: "Educación secundaria alta"
+    pt: "Ensino secundário superior"
+    ru: "Полное среднее образование"
+
+blocks:
+  ENR:
+    en: "Enrolment by level and sex"
+    fr: "Effectifs scolarisés par niveau et sexe"
+    es: "Matrícula por nivel y sexo"
+    pt: "Matrículas por nível e sexo"
+    ru: "Контингент учащихся по уровням и полу"
+  ENR_AGE:
+    en: "Enrolment by level, age and sex"
+    fr: "Effectifs par niveau, âge et sexe"
+    es: "Matrícula por nivel, edad y sexo"
+    pt: "Matrículas por nível, idade e sexo"
+    ru: "Контингент по уровням, возрасту и полу"
+  POP:
+    en: "School-age population by age and sex"
+    fr: "Population d'âge scolaire par âge et sexe"
+    es: "Población en edad escolar por edad y sexo"
+    pt: "População em idade escolar por idade e sexo"
+    ru: "Население школьного возраста по возрасту и полу"
+  TEACH:
+    en: "Teachers by level and sex"
+    fr: "Personnel enseignant par niveau et sexe"
+    es: "Docentes por nivel y sexo"
+    pt: "Docentes por nível e sexo"
+    ru: "Учителя по уровням и полу"
+  REP:
+    en: "Repeaters by level and sex"
+    fr: "Redoublants par niveau et sexe"
+    es: "Repetidores por nivel y sexo"
+    pt: "Repetentes por nível e sexo"
+    ru: "Второгодники по уровням и полу"

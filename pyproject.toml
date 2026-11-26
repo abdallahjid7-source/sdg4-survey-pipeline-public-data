@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sdg4-survey-pipeline"
+version = "0.3.0"
+description = "Template automation, validation and consolidation for an SDG 4 education survey round"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Abdoulaye Haidara"}]
+keywords = ["education", "SDG 4", "survey", "data validation", "excel", "streamlit"]
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "openpyxl>=3.1",
+    "PyYAML>=6.0",
+    "pyarrow>=14.0",
+]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.30", "plotly>=5.18"]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+sdg4-pipeline = "sdg4_pipeline.cli:main"
+
+[tool.setuptools]
+packages = ["sdg4_pipeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]

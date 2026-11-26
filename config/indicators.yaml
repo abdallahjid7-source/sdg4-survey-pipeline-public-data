@@ -1,0 +1,42 @@
+# Indicator definitions. Each entry documents the formula actually implemented
+# in sdg4_pipeline/indicators.py so that a reviewer can check the code against
+# the stated methodology without reading the code.
+indicators:
+  GER:
+    name: Gross enrolment ratio
+    unit: "%"
+    sdg4: "proxy for 4.1 / 4.2 participation"
+    formula: "total enrolment in the level / population of the official age group x 100"
+    note: "Can exceed 100 because of under-age and over-age enrolment."
+  NER:
+    name: Net enrolment rate
+    unit: "%"
+    sdg4: "proxy for 4.1.2 participation"
+    formula: "enrolment of the official age group in the level / population of that age group x 100"
+    note: "Bounded by 100 by construction; values above 100 indicate a data problem."
+  OOSR:
+    name: Out-of-school rate
+    unit: "%"
+    sdg4: "4.1.4"
+    formula: "100 - adjusted net enrolment rate, where the adjustment counts official-age children enrolled at any level"
+  GPIA:
+    name: Gender parity index (adjusted)
+    unit: ratio
+    sdg4: "4.5.1"
+    formula: "female indicator value / male indicator value"
+    note: "Parity is conventionally read as the band 0.97 to 1.03."
+  PTR:
+    name: Pupil-teacher ratio
+    unit: "pupils per teacher"
+    sdg4: "proxy for 4.c"
+    formula: "total enrolment in the level / total teachers in the level"
+  TRTEA:
+    name: Share of trained teachers
+    unit: "%"
+    sdg4: "4.c.1"
+    formula: "trained teachers / total teachers x 100"
+  REPRATE:
+    name: Repetition rate
+    unit: "%"
+    sdg4: "internal efficiency"
+    formula: "repeaters / total enrolment x 100"

@@ -1,0 +1,30 @@
+{
+  "release": "SDG 4 Education Survey 2027",
+  "generated_at": "2026-11-26T22:21:32+00:00",
+  "database": "output/database/sdg4_survey.sqlite",
+  "countries": [
+    "Burkina Faso",
+    "C\u00f4te d'Ivoire",
+    "Ghana",
+    "Mali",
+    "Niger",
+    "Senegal"
+  ],
+  "years": [
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "row_counts": {
+    "submissions": 5340,
+    "indicators": 2160,
+    "findings": 9,
+    "quality_checklist": 6,
+    "read_log": 6
+  },
+  "errors": 8,
+  "warnings": 1,
+  "submissions_checksum": "1fb9f79956f00c96"
+}

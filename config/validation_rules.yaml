@@ -1,0 +1,71 @@
+# Validation rules applied to every country submission.
+# Thresholds live here so a methodologist can tune them without touching code.
+# severity: error = submission cannot be released; warning = needs a country
+# comment; info = recorded for context only.
+
+rules:
+  - id: V001
+    check: non_negative
+    severity: error
+    message: "Negative value reported."
+
+  - id: V010
+    check: sex_sum
+    severity: error
+    blocks: [ENR, ENR_AGE, TEACH, REP]
+    tolerance_abs: 1
+    tolerance_rel: 0.001
+    message: "Male and female do not add up to the reported total."
+
+  - id: V020
+    check: age_cohort_sum
+    severity: error
+    tolerance_rel: 0.005
+    tolerance_abs: 1
+    message: "Enrolment by single age does not sum to the level total."
+
+  - id: V021
+    check: age_outside_official_range
+    severity: warning
+    max_share: 0.25
+    message: "Large share of enrolment reported outside the official age range for the level."
+
+  - id: V030
+    check: enrolment_exceeds_population
+    severity: error
+    tolerance_rel: 0.02
+    message: "Enrolment at a single age exceeds the reported population of that age."
+
+  - id: V040
+    check: year_on_year_change
+    severity: warning
+    blocks: [ENR, TEACH, POP]
+    max_abs_pct: 0.20
+    min_base: 500
+    message: "Year-on-year change exceeds the plausibility threshold."
+
+  - id: V050
+    check: subset_not_greater
+    severity: error
+    pairs:
+      - {child_block: REP, child_measure: total, parent_block: ENR, parent_measure: total,
+         label: "Repeaters exceed total enrolment."}
+      - {child_block: TEACH, child_measure: trained_total, parent_block: TEACH, parent_measure: total,
+         label: "Trained teachers exceed total teachers."}
+    message: "A sub-total exceeds the total it belongs to."
+
+  - id: V060
+    check: ratio_band
+    severity: warning
+    numerator: {block: ENR, measure: total}
+    denominator: {block: TEACH, measure: total}
+    low: 8
+    high: 80
+    message: "Pupil-teacher ratio falls outside the plausible band."
+
+  - id: V070
+    check: mandatory_missing
+    severity: warning
+    blocks: [ENR, POP, TEACH]
+    measures: [total]
+    message: "Mandatory cell is empty for a reference year."
