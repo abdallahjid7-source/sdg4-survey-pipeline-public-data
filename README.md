@@ -58,8 +58,8 @@ the result in front of a reviewer as a release decision per country:
 ## Quickstart
 
 ```bash
-git clone https://github.com/abdallahjid7-source/sdg4-survey-pipeline.git
-cd sdg4-survey-pipeline
+git clone https://github.com/abdallahjid7-source/sdg4-survey-pipeline-public-data.git
+cd sdg4-survey-pipeline-public-data
 pip install -r requirements.txt
 
 python -m sdg4_pipeline submissions   # fill six country templates from the snapshot
